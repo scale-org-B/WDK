@@ -1,0 +1,2101 @@
+<?xml version="1.0" ?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0"
+         datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+  <start>
+    <element name="wdkModel">
+      <oneOrMore>
+        <choice>
+
+          <element name="modelName">
+            <attribute name="displayName" />
+            <attribute name="version" />
+            <optional>
+              <attribute name="releaseDate" />
+            </optional>
+            <optional>
+              <attribute name="buildNumber" />
+            </optional>
+            <ref name="IncludeExclude" />
+          </element>
+
+          <element name="exampleStratsAuthor">
+            <attribute name="name" />
+          </element>
+
+          <element name="introduction">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+
+          <element name="import">
+            <attribute name="file" />
+          </element>
+
+          <element name="defaultPropertyList">
+            <ref name="PropertyListContent" />
+          </element>
+
+          <ref name="questionSet" />
+
+          <ref name="querySet" />
+
+          <ref name="recordClassSet" />
+
+          <ref name="paramSet" />
+
+          <ref name="groupSet" />
+
+          <ref name="filterSet" />
+
+          <ref name="xmlQuestionSet" />
+
+          <ref name="xmlRecordClassSet" />
+
+          <ref name="searchCategory" />
+
+          <ref name="ontology" />
+
+          <ref name="declaredMacro" />
+
+          <ref name="constant" />
+
+          <ref name="uiConfig" />
+
+          <ref name="stepAnalysisPlugins" />
+
+          <ref name="userDatasetStorePlugin"/>
+
+          <ref name="columnToolBundles" />
+
+          <ref name="defaultColumnToolBundle" />
+        </choice>
+      </oneOrMore>
+    </element>
+  </start>
+
+  <!-- define inclusion/exclusion attributes -->
+  <define name="IncludeExclude">
+    <optional>
+      <attribute name="includeProjects" />
+    </optional>
+    <optional>
+      <attribute name="excludeProjects" />
+    </optional>
+  </define>
+
+  <!-- define inclusion/exclusion attributes for DB platform -->
+  <define name="DbPlatformIncludeExclude">
+    <optional>
+      <attribute name="includeDbPlatforms" />
+    </optional>
+    <optional>
+      <attribute name="excludeDbPlatforms" />
+    </optional>
+  </define>
+
+  <!-- define constants -->
+  <define name="constant">
+    <element name="constant">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <text />
+    </element>
+  </define>
+
+  <!-- define base property list content -->
+  <define name="PropertyListContent">
+    <attribute name="name" />
+    <ref name="IncludeExclude" />
+    <zeroOrMore>
+      <element name="value">
+        <ref name="IncludeExclude" />
+        <text />
+      </element>
+    </zeroOrMore>
+  </define>
+
+  <!-- define default property list -->
+  <define name="propertyList">
+    <element name="propertyList">
+      <ref name="PropertyListContent" />
+    </element>
+  </define>
+
+  <!-- define common property element, which is used by multiple tags -->
+  <define name="property">
+    <element name="property">
+      <ref name="IncludeExclude" />
+      <attribute name="name" />
+      <text />
+    </element>
+  </define>
+
+  <!-- define declared macro -->
+  <define name="declaredMacro">
+    <element name="declaredMacro">
+      <attribute name="name" />
+      <optional>
+        <attribute name="usedBy" />
+      </optional>
+      <ref name="IncludeExclude" />
+    </element>
+  </define>
+
+  <define name="ontology">
+    <element name="ontology">
+      <attribute name="name"/>
+      <attribute name="pluginClass"/>
+      <optional>
+        <attribute name="useAsWdkCategories">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <ref name="property" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- define search category list -->
+  <define name="searchCategory">
+    <element name="searchCategory">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <optional>
+        <attribute name="shortDisplayName" />
+      </optional>
+      <optional>
+        <attribute name="parentRef" />
+      </optional>
+      <optional>
+        <attribute name="usedBy">
+          <choice>
+            <value>website</value>
+            <value>webservice</value>
+            <value>dataset</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="flattenInMenu">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="IncludeExclude" />
+      <zeroOrMore>
+        <choice>
+          <element name="description">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="questionRef">
+            <ref name="IncludeExclude" />
+            <optional>
+              <attribute name="usedBy">
+                <choice>
+                  <value>website</value>
+                  <value>webservice</value>
+                </choice>
+              </attribute>
+            </optional>
+            <text />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- define attribute category list -->
+  <define name="attributeCategory">
+    <element name="attributeCategory">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <optional>
+        <element name="description">
+          <text/>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <ref name="attributeCategory" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- define default expanded or collapsed categories -->
+  <define name="categoriesList">
+    <element name="categoriesList">
+      <ref name="IncludeExclude"/>
+      <choice>
+        <attribute name="expanded"/>
+        <attribute name="collapsed"/>
+      </choice>
+    </element>
+  </define>
+
+  <!-- Attribute List -->
+  <define name="attributesList">
+    <element name="attributesList">
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="summary" />
+      </optional>
+      <optional>
+        <attribute name="sorting" />
+      </optional>
+    </element>
+  </define>
+
+  <!-- Params -->
+
+  <define name="paramSet">
+    <element name="paramSet">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <oneOrMore>
+        <choice>
+          <ref name="stringParam" />
+          <ref name="numberParam" />
+          <ref name="numberRangeParam" />
+          <ref name="dateParam" />
+          <ref name="dateRangeParam" />
+          <ref name="enumParam" />
+          <ref name="flatVocabParam" />
+          <ref name="filterParam" />
+          <ref name="answerParam" />
+          <ref name="datasetParam" />
+          <ref name="timestampParam" />
+        </choice>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="ParamBaseProperties">
+    <attribute name="name" />
+    <ref name="IncludeExclude" />
+    <optional>
+      <attribute name="id" />
+    </optional>
+    <optional>
+      <attribute name="prompt" />
+    </optional>
+    <optional>
+      <attribute name="visible">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="readonly">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="default" />
+    </optional>
+    <optional>
+      <attribute name="sanityDefault" />
+    </optional>
+  </define>
+
+  <define name="ParamBaseTags">
+    <choice>
+      <optional>
+        <attribute name="visibleHelpPosition" />
+      </optional>
+      <element name="visibleHelp">
+        <ref name="IncludeExclude" />
+        <text />
+      </element>
+      <element name="help">
+        <ref name="IncludeExclude" />
+        <text />
+      </element>
+      <element name="noTranslation">
+        <ref name="IncludeExclude" />
+        <attribute name="value">
+          <data type="boolean" />
+        </attribute>
+      </element>
+      <element name="handler">
+        <ref name="IncludeExclude" />
+        <attribute name="implementation" />
+        <zeroOrMore>
+          <ref name="property" />
+        </zeroOrMore>
+      </element>
+      <ref name="propertyList" />
+    </choice>
+  </define>
+
+  <define name="SuggestContent">
+    <optional>
+      <attribute name="allowEmpty">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="emptyValue" />
+    </optional>
+    <ref name="IncludeExclude" />
+  </define>
+
+  <define name="stringParam">
+    <element name="stringParam">
+      <ref name="ParamBaseProperties" />
+      <attribute name="number">
+        <data type="boolean" />
+      </attribute>
+      <optional>
+        <attribute name="isSql">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="length">
+          <data type="positiveInteger" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="multiLine">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="regex">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="numberParam">
+    <element name="numberParam">
+      <ref name="ParamBaseProperties" />
+      <optional>
+        <attribute name="integer">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <attribute name="min">
+        <data type="double" />
+      </attribute>
+      <attribute name="max">
+        <data type="double" />
+      </attribute>
+      <optional>
+        <attribute name="increment">
+          <data type="double" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="numDecimalPlaces">
+          <data type="integer" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="regex">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="numberRangeParam">
+    <element name="numberRangeParam">
+      <ref name="ParamBaseProperties" />
+      <optional>
+        <attribute name="integer">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <attribute name="min">
+        <data type="double" />
+      </attribute>
+      <attribute name="max">
+        <data type="double" />
+      </attribute>
+      <optional>
+        <attribute name="increment">
+          <data type="double" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="numDecimalPlaces">
+          <data type="integer" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="regex">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="dateParam">
+    <element name="dateParam">
+      <ref name="ParamBaseProperties" />
+      <attribute name="minDate">
+        <data type="string" />
+      </attribute>
+      <attribute name="maxDate">
+        <data type="string" />
+      </attribute>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="regex">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="dateRangeParam">
+    <element name="dateRangeParam">
+      <ref name="ParamBaseProperties" />
+      <attribute name="minDate">
+        <data type="string" />
+      </attribute>
+      <attribute name="maxDate">
+        <data type="string" />
+      </attribute>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="regex">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="timestampParam">
+    <element name="timestampParam">
+      <ref name="ParamBaseProperties" />
+      <optional>
+        <attribute name="interval">
+          <data type="positiveInteger" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="suggest">
+            <ref name="SuggestContent" />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="answerParam">
+    <element name="answerParam">
+      <ref name="ParamBaseProperties" />
+      <optional>
+        <attribute name="exposeAsAttribute">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <!-- defines the type of the values of this answerParam -->
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="recordClass">
+            <ref name="IncludeExclude" />
+            <attribute name="ref" />
+          </element>
+          <element name="suggest">
+            <ref name="SuggestContent" />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="datasetParam">
+    <element name="datasetParam">
+      <ref name="ParamBaseProperties" />
+      <optional>
+        <attribute name="recordClassRef" />
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <attribute name="default" />
+            </optional>
+            <optional>
+              <attribute name="defaultType">
+                <choice>
+                  <value>data</value>
+                  <value>file</value>
+                  <value>basket</value>
+                  <value>strategy</value>
+                </choice>
+              </attribute>
+            </optional>
+          </element>
+          <element name="parser">
+            <ref name="IncludeExclude" />
+            <attribute name="name" />
+            <attribute name="implementation" />
+            <optional>
+              <attribute name="display" />
+            </optional>
+            <zeroOrMore>
+              <choice>
+                <element name="description">
+                  <ref name="IncludeExclude" />
+                  <text />
+                </element>
+                <ref name="property" />
+              </choice>
+            </zeroOrMore>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="enumParam">
+    <element name="enumParam">
+      <ref name="EnumParamBaseProperties" />
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+          <element name="suggest">
+            <ref name="SuggestContent" />
+            <optional>
+              <ref name="SelectModeContents" />
+            </optional>
+          </element>
+          <element name="enumList">
+            <ref name="IncludeExclude" />
+            <oneOrMore>
+              <element name="enumValue">
+                <ref name="IncludeExclude" />
+                <optional>
+                  <attribute name="default">
+                    <data type="boolean" />
+                  </attribute>
+                </optional>
+                <interleave>
+                  <element name="term">
+                    <text />
+                  </element>
+                  <element name="internal">
+                    <text />
+                  </element>
+                  <optional>
+                    <element name="display">
+                      <text />
+                    </element>
+                  </optional>
+                  <optional>
+                    <element name="parentTerm">
+                      <text />
+                    </element>
+                  </optional>
+                  <optional>
+                    <oneOrMore>
+                      <element name="dependedValue">
+                        <text />
+                      </element>
+                    </oneOrMore>
+                  </optional>
+                </interleave>
+              </element>
+            </oneOrMore>
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="flatVocabParam">
+    <element name="flatVocabParam">
+      <ref name="FlatVocabParamBaseProperties" />
+      <zeroOrMore>
+        <choice>
+          <ref name="FlatVocabParamBaseTags" />
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="filterParam">
+    <element name="filterParam">
+      <ref name="DependentParamBaseProperties" />
+      <attribute name="ontologyQueryRef" />
+      <attribute name="metadataQueryRef" />
+      <attribute name="backgroundQueryRef"/>
+
+      <optional>
+        <attribute name="filterDataTypeDisplayName"/>
+      </optional>
+      <optional>
+        <attribute name="trimMetadataTerms">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="sortLeavesBeforeBranches">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="countPredictsAnswerCount">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="minSelectedCount">
+          <data type="unsignedShort" />
+        </attribute>
+      </optional>
+
+      <zeroOrMore>
+        <choice>
+          <ref name="ParamBaseTags" />
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="FlatVocabParamBaseProperties">
+    <ref name="EnumParamBaseProperties" />
+    <attribute name="queryRef" />
+  </define>
+
+  <define name="FlatVocabParamBaseTags">
+    <choice>
+      <ref name="ParamBaseTags" />
+      <element name="suggest">
+        <ref name="SuggestContent" />
+        <optional>
+          <choice>
+            <attribute name="default" />
+            <ref name="SelectModeContents" />
+          </choice>
+        </optional>
+      </element>
+    </choice>
+  </define>
+
+  <define name="DependentParamBaseProperties">
+    <ref name="ParamBaseProperties" />
+    <optional>
+      <attribute name="dependedParamRef">
+      </attribute>
+    </optional>
+  </define>
+
+  <define name="EnumParamBaseProperties">
+    <ref name="DependentParamBaseProperties" />
+    <optional>
+      <attribute name="multiPick">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="quote">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <ref name="EnumParamDisplayType"/>
+    <optional>
+      <attribute name="minSelectedCount">
+        <data type="unsignedShort" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="maxSelectedCount">
+        <data type="unsignedShort" />
+      </attribute>
+    </optional>
+    <optional>
+      <!-- only used if displayType = 'treeBox'. defaults to "true" -->
+      <attribute name="countOnlyLeaves">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="suppressNode">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <!-- used by treeBox to determine which nodes should be expanded by default -->
+    <optional>
+      <attribute name="depthExpanded">
+        <data type="unsignedShort"/>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="allowEmptyVocabulary">
+        <data type="boolean"/>
+      </attribute>
+    </optional>
+  </define>
+
+  <define name="EnumParamDisplayType">
+    <optional>
+      <attribute name="displayType">
+        <choice>
+          <value>select</value>
+          <value>listBox</value> <!-- deprecated; use select instead -->
+          <value>checkBox</value>
+          <value>radioBox</value> <!-- deprecated; use checkBox instead -->
+          <value>treeBox</value>
+          <value>typeAhead</value>
+        </choice>
+      </attribute>
+    </optional>
+  </define>
+
+  <define name="SelectModeContents">
+    <attribute name="selectMode">
+      <choice>
+        <value>none</value>
+        <value>all</value>
+        <value>first</value>
+      </choice>
+    </attribute>
+  </define>
+
+  <!-- Schema grouping elements -->
+  <define name="queries">
+    <choice>
+      <ref name="sqlQuery" />
+      <ref name="processQuery" />
+    </choice>
+  </define>
+
+  <define name="sqlColumns">
+    <choice>
+      <ref name="sqlColumn" />
+    </choice>
+  </define>
+
+  <define name="wsColumns">
+    <choice>
+      <ref name="wsColumn" />
+    </choice>
+  </define>
+
+  <define name="attributes">
+    <choice>
+      <ref name="columnAttribute" />
+      <ref name="textAttribute" />
+      <ref name="linkAttribute" />
+    </choice>
+  </define>
+
+  <!-- Schema subtype shared elements -->
+  <define name="ColumnBaseContents">
+    <attribute name="name" />
+    <ref name="IncludeExclude" />
+    <optional>
+      <attribute name="columnType">
+        <choice>
+          <value>string</value>
+          <value>clob</value>
+          <value>boolean</value>
+          <value>date</value>
+          <value>float</value>
+          <value>number</value>
+        </choice>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="width">
+        <data type="unsignedShort" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="sortingColumn" />
+    </optional>
+    <optional>
+      <attribute name="ignoreCase">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+  </define>
+
+  <define name="QueryBaseContents">
+    <ref name="IncludeExclude" />
+    <attribute name="name" />
+    <optional>
+      <attribute name="displayName" />
+    </optional>
+    <optional>
+      <attribute name="doNotTest">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="sorting" />
+    </optional>
+    <zeroOrMore>
+      <element name="postCacheUpdateSql">
+        <ref name="IncludeExclude" />
+        <element name="sql">
+          <text/>
+        </element>
+      </element>
+    </zeroOrMore>
+    <zeroOrMore>
+      <element name="testParamValues">
+        <ref name="testParamValuesRef" />
+      </element>
+    </zeroOrMore>
+    <zeroOrMore>
+      <ref name="paramRef" />
+    </zeroOrMore>
+  </define>
+
+  <define name="testParamValuesRef">
+    <optional>
+      <attribute name="minRows" />
+    </optional>
+    <zeroOrMore>
+      <element name="paramValue">
+        <attribute name="name" />
+        <choice>
+          <ref name="SelectModeContents" />
+          <text />
+        </choice>
+      </element>
+    </zeroOrMore>
+    <ref name="IncludeExclude" />
+  </define>
+
+  <define name="paramRef">
+    <element name="paramRef">
+      <attribute name="ref" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <choice>
+          <attribute name="default" />
+          <ref name="SelectModeContents" />
+        </choice>
+      </optional>
+      <optional>
+        <attribute name="multiPick">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="groupRef" />
+      </optional>
+      <optional>
+        <attribute name="visible">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="allowEmpty">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="emptyValue" />
+      </optional>
+      <optional>
+        <attribute name="maxSelectedCount" />
+      </optional>
+      <optional>
+        <attribute name="number">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="quote">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="queryRef" />
+      </optional>
+      <optional>
+        <attribute name="noTranslation">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="EnumParamDisplayType"/>
+      <optional>
+        <attribute name="dependedParamRef"/>
+      </optional>
+      <optional>
+        <attribute name="prompt" />
+      </optional>
+      <optional>
+        <attribute name="interval">
+          <data type="positiveInteger" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="exposeAsAttribute">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="minDate" />
+      </optional>
+      <optional>
+        <attribute name="maxDate" />
+      </optional>
+      <optional>
+        <attribute name="min">
+          <data type="double" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="max">
+          <data type="double" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="visibleHelpPosition" />
+      </optional>
+      <zeroOrMore>
+        <element name="help">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="visibleHelp">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- Instance grouping elements -->
+  <define name="querySet">
+    <element name="querySet">
+      <attribute name="name" />
+      <attribute name="queryType">
+        <choice>
+          <value>attribute</value>
+          <value>table</value>
+          <value>id</value>
+          <value>transform</value>
+          <value>utility</value>
+          <value>summary</value>
+          <value>vocab</value>
+        </choice>
+      </attribute>
+      <attribute name="isCacheable">
+        <data type="boolean" />
+      </attribute>
+      <optional>
+        <attribute name="doNotTest">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="IncludeExclude" />
+      <zeroOrMore>
+        <element name="postCacheUpdateSql">
+          <ref name="IncludeExclude" />
+          <element name="sql">
+            <text/>
+          </element>
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="defaultTestParamValues">
+          <ref name="testParamValuesRef" />
+        </element>
+      </zeroOrMore>
+      <zeroOrMore>
+        <element name="testRowCountSql">
+          <text />
+          <ref name="IncludeExclude" />
+        </element>
+      </zeroOrMore>
+      <oneOrMore>
+        <ref name="queries" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="recordClassSet">
+    <element name="recordClassSet">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <oneOrMore>
+        <ref name="recordClass" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="questionSet">
+    <element name="questionSet">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="internal">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="doNotTest">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <element name="description">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </zeroOrMore>
+      <oneOrMore>
+        <ref name="question" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="sqlParamValue">
+    <element name="sqlParamValue">
+      <ref name="IncludeExclude" />
+      <attribute name="name" />
+      <text />
+    </element>
+  </define>
+
+  <!-- Queries -->
+  <define name="sqlQuery">
+    <element name="sqlQuery">
+      <ref name="QueryBaseContents" />
+      <ref name="DbPlatformIncludeExclude" />
+      <optional>
+        <attribute name="attributeMetaQueryRef" />
+      </optional>
+      <optional>
+        <attribute name="isCacheable">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="clobRow">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="useDBLink">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <oneOrMore>
+        <choice>
+          <ref name="sqlColumns" />
+          <ref name="sqlParamValue" />
+          <element name="dependentTable">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="sql">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+        </choice>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="processQuery">
+    <element name="processQuery">
+      <ref name="QueryBaseContents" />
+      <attribute name="processName" />
+      <optional>
+        <attribute name="webServiceUrl" />
+      </optional>
+      <optional>
+        <attribute name="cacheInsertBatchSize">
+          <data type="nonNegativeInteger" />
+        </attribute>
+      </optional>
+      <oneOrMore>
+        <ref name="wsColumns" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <!-- Columns -->
+  <define name="sqlColumn">
+    <element name="column">
+      <ref name="ColumnBaseContents" />
+    </element>
+  </define>
+
+  <define name="wsColumn">
+    <element name="wsColumn">
+      <ref name="ColumnBaseContents" />
+      <optional>
+        <attribute name="wsName" />
+      </optional>
+    </element>
+  </define>
+
+  <!-- RecordClass -->
+  <define name="recordClass">
+    <element name="recordClass">
+      <attribute name="name" />
+      <attribute name="urlName" />
+      <optional>
+        <attribute name="displayName" />
+      </optional>
+      <optional>
+        <attribute name="displayNamePlural" />
+      </optional>
+      <optional>
+        <attribute name="shortDisplayName" />
+      </optional>
+      <optional>
+        <attribute name="shortDisplayNamePlural" />
+      </optional>
+      <optional>
+        <attribute name="iconName"/>
+      </optional>
+      <optional>
+        <attribute name="description" />
+      </optional>
+      <optional>
+        <attribute name="customBooleanQueryClassName" />
+      </optional>
+      <optional>
+        <attribute name="customSnapshotBasketQueryPluginClassName" />
+      </optional>
+      <optional>
+        <attribute name="allRecordsQueryRef" />
+      </optional>
+      <optional>
+        <attribute name="partitionKeysQueryRef" />
+      </optional>
+      <optional>
+        <attribute name="doNotTest">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="useBasket">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="attributeOrdering" />
+      </optional>
+      <optional>
+        <attribute name="summaryAttributesList" />
+      </optional>
+      <optional>
+        <ref name="defaultColumnToolBundle" />
+      </optional>
+      <optional>
+        <element name="resultSizeQueryRef">
+          <attribute name="recordDisplayName" />
+          <attribute name="ref" />
+          <optional>
+            <attribute name="recordDisplayNamePlural" />
+          </optional>
+          <optional>
+            <attribute name="recordShortDisplayName" />
+          </optional>
+          <optional>
+            <attribute name="recordShortDisplayNamePlural" />
+          </optional>
+        </element>
+      </optional>
+      <optional>
+        <element name="resultPropertyQueryRef">
+          <attribute name="ref" />
+          <attribute name="propertyName" />
+        </element>
+      </optional>
+      <optional>
+          <ref name="propertyList" />
+      </optional>
+      <optional>
+        <element name="attributeCategories">
+          <zeroOrMore>
+            <ref name="attributeCategory" />
+          </zeroOrMore>
+        </element>
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="primaryKey" />
+          <ref name="idAttribute" />
+          <ref name="pkColumnAttribute" />
+          <ref name="textAttribute" />
+          <ref name="linkAttribute" />
+          <ref name="table" />
+          <ref name="attributesList" />
+          <ref name="categoriesList" />
+          <ref name="summaryView" />
+          <ref name="recordView" />
+          <ref name="stepAnalysisRef" />
+          <ref name="reporterRef" />
+
+          <!-- define the default note field for the recordClass -->
+          <element name="favorite">
+            <ref name="IncludeExclude" />
+            <attribute name="noteField" />
+          </element>
+
+          <element name="testParamValues">
+            <ref name="testParamValuesRef" />
+          </element>
+
+          <!-- attribute query ref -->
+          <element name="attributeQueryRef">
+            <attribute name="ref" />
+            <optional>
+              <attribute name="attributeMetaQueryRef" />
+            </optional>
+            <ref name="IncludeExclude" />
+            <zeroOrMore>
+              <ref name="attributes" />
+            </zeroOrMore>
+          </element>
+
+          <!-- reference to step filter -->
+          <element name="filterRef">
+            <ref name="IncludeExclude" />
+            <attribute name="name" />
+          </element>
+
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="reporterRef">
+    <element name="reporter">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <attribute name="scopes" />
+      <attribute name="implementation" />
+      <ref name="buildTracking" />
+      <optional>
+        <attribute name="inReportMaker">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="IncludeExclude" />
+      <optional>
+        <element name="description">
+          <text />
+        </element>
+      </optional>
+      <zeroOrMore>
+        <ref name="property" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="buildTracking">
+    <optional>
+      <choice>
+        <attribute name="newBuild" />
+        <attribute name="reviseBuild" />
+      </choice>
+    </optional>
+  </define>
+
+  <!-- Question -->
+  <define name="question">
+    <element name="question">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <attribute name="recordClassRef" />
+      <attribute name="queryRef" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="shortDisplayName" />
+      </optional>
+      <optional>
+        <attribute name="iconName"/>
+      </optional>
+      <optional>
+        <attribute name="customJavascript" />
+      </optional>
+      <optional>
+        <attribute name="searchCategory" />
+      </optional>
+      <optional>
+        <attribute name="fullAnswer">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="noSummaryOnSingleRecord">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <ref name="buildTracking" />
+
+      <zeroOrMore>
+        <choice>
+          <ref name="propertyList" />
+
+          <element name="summary">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+
+          <element name="description">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+
+          <element name="help">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+
+          <element name="searchVisibleHelp">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+
+          <ref name="attributesList" />
+
+          <element name="dynamicAttributes">
+            <ref name="IncludeExclude" />
+            <zeroOrMore>
+              <choice>
+                <ref name="columnAttribute" />
+                <ref name="linkAttribute" />
+                <ref name="textAttribute" />
+              </choice>
+            </zeroOrMore>
+          </element>
+
+          <element name="suggestion">
+            <ref name="IncludeExclude" />
+            <optional>
+              <attribute name="newBuild" />
+            </optional>
+            <optional>
+              <attribute name="reviseBuild" />
+            </optional>
+          </element>
+
+          <ref name="paramRef" />
+
+          <ref name="sqlParamValue" />
+
+          <ref name="summaryView" />
+
+          <ref name="stepAnalysisRef" />
+
+        </choice>
+      </zeroOrMore>
+
+    </element>
+  </define>
+
+  <!-- Schema subtype shared elements -->
+  <define name="FieldBaseContents">
+    <attribute name="name" />
+    <ref name="IncludeExclude" />
+    <optional>
+      <attribute name="truncateTo" />
+    </optional>
+    <optional>
+      <attribute name="displayName" />
+    </optional>
+    <optional>
+      <attribute name="help" />
+    </optional>
+    <optional>
+      <attribute name="type" />
+    </optional>
+    <optional>
+      <attribute name="internal">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="inReportMaker">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+  </define>
+
+  <define name="AttributeFieldContent">
+    <ref name="FieldBaseContents" />
+    <optional>
+      <attribute name="align">
+        <choice>
+          <value>left</value>
+          <value>center</value>
+          <value>right</value>
+        </choice>
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="nowrap">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="sortable">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="removable">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="attributeCategory" />
+    </optional>
+    <optional>
+      <element name="htmlHelp">
+        <ref name="IncludeExclude" />
+        <text />
+      </element>
+    </optional>
+    <zeroOrMore>
+      <choice>
+        <ref name="reporterRef" />
+        <ref name="propertyList" />
+        <element name="filter">
+          <ref name="IncludeExclude" />
+          <attribute name="name" />
+          <zeroOrMore>
+            <ref name="property" />
+          </zeroOrMore>
+        </element>
+      </choice>
+    </zeroOrMore>
+  </define>
+
+  <define name="primaryKey">
+    <element name="primaryKey">
+      <ref name="IncludeExclude" />
+      <choice>
+        <attribute name="aliasQueryRef" />
+        <attribute name="aliasPluginClassName" />
+      </choice>
+      <oneOrMore>
+        <element name="columnRef">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <!-- if displayName is empty ("") this column will be skipped by the jsp, but then no access to a recordpage -->
+  <!-- in the text element we may add any attribute defined in record.xml -->
+  <define name="idAttribute">
+    <element name="idAttribute">
+      <ref name="AttributeFieldContent" />
+      <oneOrMore>
+        <choice>
+          <element name="text">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="display">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+        </choice>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <!--  columnAttribute needs to be defined inside an attributeQueryRef -->
+  <define name="columnAttribute">
+    <element name="columnAttribute">
+      <ref name="AttributeFieldContent" />
+      <ref name="columnToolBundleRef" />
+      <zeroOrMore>
+        <choice>
+          <!-- refers to column filters -->
+          <element name="filterRef">
+            <ref name="IncludeExclude" />
+            <attribute name="name" />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- pkColumnAttribute must be defined outside an attributeQueryRef and its name must match a PK column.  -->
+  <!--   These are optional; if omitted, WDK will auto-generate them for the PK columns, but with internal=true -->
+  <define name="pkColumnAttribute">
+    <element name="pkColumnAttribute">
+      <ref name="AttributeFieldContent" />
+      <zeroOrMore>
+        <choice>
+          <element name="display">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="text">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="textAttribute">
+    <element name="textAttribute">
+      <ref name="AttributeFieldContent" />
+      <ref name="columnToolBundleRef" />
+      <zeroOrMore>
+        <choice>
+          <element name="display">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="text">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="linkAttribute">
+    <element name="linkAttribute">
+      <ref name="AttributeFieldContent" />
+      <ref name="columnToolBundleRef" />
+      <optional>
+        <attribute name="newWindow">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <oneOrMore>
+        <choice>
+          <element name="displayText">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <element name="url">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+        </choice>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="table">
+    <element name="table">
+      <attribute name="queryRef" />
+      <ref name="FieldBaseContents" />
+      <zeroOrMore>
+        <choice>
+          <element name="description">
+            <ref name="IncludeExclude" />
+            <text />
+          </element>
+          <ref name="attributes" />
+          <ref name="propertyList" />
+        </choice>
+      </zeroOrMore>
+      <optional>
+        <attribute name="attributeCategory" />
+      </optional>
+      <optional>
+        <!-- this is a hint to the client about a default sort. if not provided, client should keep order as delivered by server
+             comma delimited list in the form: column_name1 ASC|DESC,  column_name2 ASC|DESC
+        -->
+        <attribute name="clientSortingOrder" />
+      </optional>
+      <optional>
+        <attribute name="attributeMetaQueryRef" />
+      </optional>
+    </element>
+  </define>
+
+  <!-- Set for xmlAnswers -->
+
+  <define name="xmlRecordClassSet">
+    <element name="xmlRecordClassSet">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <oneOrMore>
+        <ref name="xmlRecordClass" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="xmlQuestionSet">
+    <element name="xmlQuestionSet">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="isInternal">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <element name="description">
+          <text />
+        </element>
+      </zeroOrMore>
+      <oneOrMore>
+        <ref name="xmlQuestion" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="xmlQuestion">
+    <element name="xmlQuestion">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <attribute name="recordClassRef" />
+      <attribute name="xmlDataURL" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="xslURL" />
+      </optional>
+      <optional>
+        <attribute name="summaryAttributesList" />
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <element name="description">
+            <text />
+          </element>
+          <element name="help">
+            <text />
+          </element>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="xmlRecordClass">
+    <element name="xmlRecordClass">
+      <attribute name="name" />
+      <attribute name="type" />
+      <attribute name="idPrefix" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="delimiter" />
+      </optional>
+      <optional>
+        <attribute name="attributeOrdering" />
+      </optional>
+      <zeroOrMore>
+        <choice>
+          <ref name="xmlAttribute" />
+          <ref name="xmlTable" />
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="xmlTable">
+    <element name="xmlTable">
+      <ref name="FieldBaseContents" />
+      <oneOrMore>
+        <ref name="xmlAttribute" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="xmlAttribute">
+    <element name="xmlAttribute">
+      <ref name="FieldBaseContents" />
+    </element>
+  </define>
+
+  <!-- grouping set -->
+  <define name="groupSet">
+    <element name="groupSet">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <oneOrMore>
+        <ref name="group" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="group">
+    <element name="group">
+      <attribute name="name" />
+      <attribute name="displayName" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="visible">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="displayType">
+          <choice>
+            <value>empty</value>
+            <value>dynamic</value>
+            <value>ShowHide</value>
+          </choice>
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <element name="description">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- filter set -->
+  <define name="filterSet">
+    <element name="filterSet">
+      <attribute name="name" />
+      <ref name="IncludeExclude" />
+      <zeroOrMore>
+        <ref name="stepFilter" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="stepFilter">
+    <element name="stepFilter">
+      <ref name="filterBaseContent" />
+      <zeroOrMore>
+        <ref name="property" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="filterBaseContent">
+    <ref name="IncludeExclude" />
+    <attribute name="name" />
+    <attribute name="implementation" />
+    <optional>
+      <attribute name="view" />
+    </optional>
+    <optional>
+      <attribute name="isAlwaysApplied">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <optional>
+      <attribute name="isViewOnly">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <zeroOrMore>
+      <choice>
+        <element name="display">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+        <element name="description">
+          <ref name="IncludeExclude" />
+          <text />
+        </element>
+      </choice>
+    </zeroOrMore>
+  </define>
+
+  <define name="summaryView">
+    <element name="summaryView">
+      <ref name="ViewBaseContent" />
+    </element>
+  </define>
+
+  <define name="recordView">
+    <element name="recordView">
+      <ref name="ViewBaseContent" />
+    </element>
+  </define>
+
+  <define name="ViewBaseContent">
+    <attribute name="name" />
+    <attribute name="display" />
+    <ref name="IncludeExclude" />
+    <optional>
+      <attribute name="default">
+        <data type="boolean" />
+      </attribute>
+    </optional>
+    <zeroOrMore>
+      <element name="description">
+        <ref name="IncludeExclude" />
+        <text />
+      </element>
+    </zeroOrMore>
+  </define>
+
+  <define name="userDatasetStorePlugin">
+    <optional>
+      <element name="userDatasetStorePlugin">
+        <attribute name="implementation"/>
+        <zeroOrMore>
+          <ref name="property"/>
+        </zeroOrMore>
+        <oneOrMore>
+          <element name="typeHandlerPlugin">
+            <attribute name="type"/>
+            <attribute name="version"/>
+            <attribute name="implementation"/>
+          </element>
+        </oneOrMore>
+      </element>
+    </optional>
+  </define>
+
+  <define name="stepAnalysisPlugins">
+    <optional>
+      <element name="stepAnalysisPlugins">
+        <element name="executionConfig">
+          <attribute name="fileStoreDirectory" />
+          <optional>
+            <attribute name="threadPoolSize">
+              <data type="positiveInteger" />
+            </attribute>
+          </optional>
+          <optional>
+            <attribute name="expirationMinutes">
+              <data type="positiveInteger" />
+            </attribute>
+          </optional>
+        </element>
+        <zeroOrMore>
+          <ref name="stepAnalysisPlugin" />
+        </zeroOrMore>
+      </element>
+    </optional>
+  </define>
+
+  <define name="stepAnalysisPlugin">
+    <element name="stepAnalysisPlugin">
+      <attribute name="name" />
+      <attribute name="analyzerClass" />
+      <attribute name="releaseVersion" />
+      <zeroOrMore>
+        <ref name="paramRef" />
+      </zeroOrMore>
+      <optional>
+        <attribute name="hasParameters">
+          <data type="boolean"/>
+        </attribute>
+      </optional>
+      <ref name="stepAnalysisOptions" />
+      <element name="shortDescription">
+        <text />
+      </element>
+      <element name="description">
+        <text />
+      </element>
+      <ref name="stepAnalysisProperties"/>
+    </element>
+  </define>
+
+  <define name="stepAnalysisRef">
+    <element name="stepAnalysisRef">
+      <attribute name="name" />
+      <ref name="stepAnalysisOptions" />
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="releaseVersion" />
+      </optional>
+      <optional>
+        <element name="shortDescription">
+          <text />
+        </element>
+      </optional>
+      <optional>
+        <element name="description">
+          <text />
+        </element>
+      </optional>
+      <ref name="stepAnalysisProperties"/>
+    </element>
+  </define>
+
+  <define name="stepAnalysisOptions">
+    <optional>
+      <attribute name="displayName"/>
+    </optional>
+    <optional>
+      <attribute name="formViewName" />
+    </optional>
+    <optional>
+      <attribute name="analysisViewName" />
+    </optional>
+    <optional>
+      <attribute name="customThumbnail" />
+    </optional>
+  </define>
+
+  <define name="stepAnalysisProperties">
+    <zeroOrMore>
+      <choice>
+        <ref name="property" />
+      </choice>
+    </zeroOrMore>
+  </define>
+
+  <define name="uiConfig">
+    <element name="uiConfig">
+      <ref name="IncludeExclude" />
+      <optional>
+        <attribute name="showStratPanelByDefault">
+          <data type="boolean" />
+        </attribute>
+      </optional>
+      <zeroOrMore>
+        <element name="extraLogoutCookies">
+          <zeroOrMore>
+            <element name="cookie">
+              <attribute name="name" />
+              <attribute name="path" />
+            </element>
+          </zeroOrMore>
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <!-- Column Tool Bundles -->
+  <define name="columnToolBundles">
+    <element name="columnToolBundles">
+      <oneOrMore>
+        <ref name="columnToolBundle" />
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="columnToolBundle">
+    <element name="toolBundle">
+      <attribute name="name" />
+      <zeroOrMore>
+        <ref name="columnTool" />
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="defaultColumnToolBundle">
+    <element name="defaultColumnToolBundle">
+      <attribute name="ref" />
+    </element>
+  </define>
+
+  <define name="columnToolBundleRef">
+    <optional>
+      <attribute name="toolBundleRef" />
+    </optional>
+  </define>
+
+  <define name="columnTool">
+    <element name="tool">
+      <attribute name="name" />
+      <oneOrMore>
+        <choice>
+          <element name="string">
+            <ref name="columnToolType" />
+          </element>
+          <element name="number">
+            <ref name="columnToolType" />
+          </element>
+          <element name="date">
+            <ref name="columnToolType" />
+          </element>
+          <element name="other">
+            <ref name="columnToolType" />
+          </element>
+        </choice>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="columnToolType">
+    <ref name="columnReporter" />
+    <optional>
+      <ref name="columnFilter" />
+    </optional>
+  </define>
+
+  <define name="columnFilter">
+    <element name="filter">
+      <attribute name="implementation" />
+      <zeroOrMore>
+        <element name="property">
+          <attribute name="name" />
+          <text />
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="columnReporter">
+    <element name="reporter">
+      <attribute name="implementation" />
+      <zeroOrMore>
+        <element name="property">
+          <attribute name="name" />
+          <text />
+        </element>
+      </zeroOrMore>
+    </element>
+  </define>
+</grammar>

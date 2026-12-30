@@ -1,0 +1,83 @@
+#!/usr/bin/perl
+# Cristina Aurrecoechea 2018
+# Report on guests
+use DBI;
+use strict;
+use warnings;
+use lib "$ENV{GUS_HOME}/lib/perl";
+require WDK::Model::ModelConfig;
+
+if (@ARGV < 2) {
+        print "\nusage:  wdkGuestsReport  PlasmoDB  YYYY/MM/DD   pathToReportDir (default . ) \n";
+        exit 1;
+}
+my $sec,my $min,my $hour,my $mday,my $mon,my $year,my $wday,my $yday,my $isdst;
+my @months = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec); # array, no hash
+($sec,$min,$hour,$mday,$mon,$year,$wday,$yday,$isdst) = localtime(time);
+my $today = "$mday-".$months[$mon]. "-".($year-100);
+print "today is: $today\n\n"; 
+my $start_run = time();
+
+if ($ARGV[0] !~ /DB/) {die "\n\nPlease specify a model in first argument for reading UserDB, login and password (ex PlasmoDB).\n\n";}
+my $projectId = $ARGV[0];
+my $path = $ARGV[2];
+if ( !$path ) {$path = './'; }
+
+my $cfg = new WDK::Model::ModelConfig($projectId);
+my $dsn    = $cfg->getUserDb->getDbiDsn;
+my $login  = $cfg->getUserDb->getLogin;
+my $passwd = $cfg->getUserDb->getPassword;
+my $dbh = DBI->connect(
+                      $dsn, 
+                      $login, 
+                      $passwd,
+                      { PrintError => 1, RaiseError => 0}
+                     ) or die "Can't connect to the database: $DBI::errstr\n";
+print "db info:\n  dsn=$dsn\n  login=$login\n\n";
+my ($one, $two, $dsn2) = split /:/, $dsn;
+
+if ( !$ARGV[1] ) {die "\n\nPlease specify a cutoff date in the format YYYY/MM/DD).\n\n";}
+my $myDate = $ARGV[1];
+my $quotedDate  = $dbh->quote( $myDate );
+
+my $sqlQueries;
+$sqlQueries->{dateSql} = <<EOSQL;
+SELECT TO_DATE($quotedDate, 'YYYY/MM/DD') FROM dual
+EOSQL
+#print "$sqlQueries->{dateSql}\n\n";
+my $sql =  $sqlQueries->{dateSql};
+my $sth1 = $dbh->prepare($sql)  or &error($DBI::errstr);
+$sth1->execute();
+my @formattedDate = $sth1->fetchrow_array();
+#print "$formattedDate[0]\n\n";
+$sth1->finish;
+$myDate = $formattedDate[0];
+
+my $connect_string = $login . '/' . $passwd . '@' . $dsn2;
+my $sqlplus_settings = '
+  set lin 300
+  set pagesize 0
+  set verify off
+  spool ' . $path . '/guestReport-upto-' . $myDate . '.txt';
+my $sqlplus_script = '@' . $ENV{GUS_HOME} . '/lib/sql/guestsCounts ' . $myDate;
+#print $connect_string . "\n";
+print $sqlplus_settings . "\n\n";
+print $sqlplus_script . "\n";
+
+my $result = qx { sqlplus $connect_string  <<EOF
+$sqlplus_settings
+$sqlplus_script
+exit;
+EOF
+};
+print $result;
+
+my $end_run = time();
+my $run_time = $end_run - $start_run;
+my $minutes = $run_time/60;
+my $hours = $minutes/60;
+printf "\n\n*********************Report took $run_time seconds (%.2f minutes) (%.2f hours) \n",$minutes,$hours;
+
+$dbh->disconnect;
+
+__END__

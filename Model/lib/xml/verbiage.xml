@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE xml [
+  <!ENTITY nbsp "&#160;"> 
+  <!ENTITY lt   "&#60;"> 
+  <!ENTITY gt   "&#62;">
+  <!ENTITY sl   "&#47;">
+]>
+<xmlAnswer>
+
+
+ <record id="dialog.IE-warning">
+   <attribute name="title">Notice for IE8/7/6/5 users</attribute>
+        <attribute name="content">
+            <![CDATA[
+<p>Portions of the website are known to be incompatible with your version of
+  Internet Explorer. If possible, upgrade to IE9 or later,
+  or use another browser such as Chrome or Firefox.</p>
+<p>If you are unable or not allowed to upgrade your browser, please
+  <a href="/app/contact-us"
+    class="new-window" data-name="contact_us">contact us</a>.
+</p>
+<div style="text-align:center;">
+  <a class="button close-dialog-IE-warning"
+    onclick="jQuery.cookie('api-unsupported', true, {path:'/'});">
+    Continue using this site with your current browser</a>
+</div>
+            ]]>
+        </attribute>
+    </record>
+
+
+
+    <record id="dialog.revise-search">
+        <attribute name="title">Redesigned Searches</attribute>
+        <attribute name="content">
+            <![CDATA[
+<ul class="cirbulletlist">
+    <li>Searches are sometimes 'redesigned' if database revisions lead to new parameters and/or new parameter choices. 
+    <br><br><br>
+    </li><li>When parameters have been modified and we cannot easily map your old choices into the new search, the search will be covered with a <span style="font-size:140%;color:darkred;font-family:sans-serif">X</span>. It means it needs to be revised.
+    <br><br><br>
+            </li><li>Please open strategies marked with <img style="vertical-align:bottom" data-assets-src="wdk/images/invalidIcon.png" width="12"> and click each search that needs revision.
+    <br><br><br>
+    <!-- maybe too much info
+    <li>In some rare cases, the search name you had in your history, does not exist in the new release and cannot be mapped to a new search. Your only choice will be to delete the search from the strategy.
+    --> 
+</li></ul>
+            ]]>
+        </attribute>
+    </record>
+
+    <record id="dialog.annot-change">
+        <attribute name="title">Annotation Changes</attribute>
+        <attribute name="content">
+            <![CDATA[
+<ul class="cirbulletlist">
+  <li>genome annotations are constantly updated to reflect new biological information concerning the sequences.
+  <br><br>
+  <li>when annotations are updated during a new release of our websites, some ids may change or be retired.
+</ul>
+            ]]>
+        </attribute>
+    </record>
+
+    <record id="dialog.update-strat">
+        <attribute name="title">Update your Search Strategy</attribute>
+        <attribute name="content">
+            <![CDATA[
+<p class="important">Important!</p>
+<ul>
+    <li>You are saving the <em>configuration</em> of this search strategy, not the data in the result.</li>
+    <li>Re-running the saved search strategy could possibly yield different results in subsequent releases of the site, if the underlying data have changed.</li>
+    <li>To store the exact data in this result, please <a class="download" href="#">download the result</a>.</li>
+</ul>
+            ]]>
+        </attribute>
+    </record>
+
+    <record id="dialog.share-strat">
+        <attribute name="title">Share your Search Strategy Using The URL Below</attribute>
+        <attribute name="content">
+            <![CDATA[
+<p class="important">Important!</p>
+<ul>
+    <li>You are sharing the <em>configuration</em> of this search strategy, not the data in the result.</li>
+    <li>Re-running the shared search strategy could possibly yield different results in subsequent releases of the site, if the underlying data have changed.</li>
+    <li>To store the exact data in this result, please <a class="download" href="#">download the result</a>.</li>
+    <li>The following URL allows you to share your strategy with individuals.  If you'd like to share<br/>
+      your strategy with the entire community, visit the 'All' tab and click the 'Public' checkbox.</li>
+</ul>
+            ]]>
+        </attribute>
+    </record>
+
+    <record id="note.strat-legend">
+        <attribute name="title"></attribute>
+        <attribute name="content">
+        <![CDATA[  
+        <p>The <b>unsaved strategies</b> section displays strategies that you have created but 
+        not yet saved.  They will be retained across logins. <b>Saved strategies</b> serve as 
+        snapshots that can be renamed, shared, made public, and copied to create new, unsaved 
+        strategies.</p>
+        <p><b>Strategy results are not stored</b>, only the strategy steps and parameter values
+        are.<br/><b>Results might change</b> with subsequent releases of the site if the 
+        underlying data has changed.<br/><b>Strategies that require revision</b> are marked 
+        with <a href="#" class="open-dialog-revise-search">
+          <img style="vertical-align:bottom" data-assets-src="wdk/images/invalidIcon.png" width="12"></a>.
+        <a href="#" class="open-dialog-revise-search"> Why?</a></p>
+        ]]>
+        </attribute>
+    </record>
+
+    <record id="dialog.fix-basket">
+        <attribute name="title">How to fix your basket</attribute>
+        <attribute name="content">
+        <![CDATA[
+        If your basket is in error, your basket contains old IDs that could not be mapped to new IDs.
+        <ul class="cirbulletlist">
+          <li>download the basket valid IDs (tab delimited, clear all attributes) into a text file; you can later upload them into a new step
+          <li>reset the basket by emptying it
+       </ul>
+        ]]>
+        </attribute>
+    </record>
+
+    <record id="note.basket-warning">
+        <attribute name="title"></attribute>
+        <attribute name="content">
+        <![CDATA[
+        <b>In case of Error:</b> <a href="#" class="open-dialog-fix-basket"> Fix Basket</a>
+        <br>On new releases IDs sometimes change or are retired. <a href="#" class="open-dialog-annot-change"> Why?</a>
+        <br>Old IDs are mapped to new IDs when possible. Retired IDs will not be in the basket.
+        <br>To keep a copy of your current basket please download your IDs now.
+        ]]>
+        </attribute>
+    </record>
+
+    <record id="answer-value-records-error-msg.basket">
+      <attribute name="title">There is an error with your basket results</attribute>
+      <attribute name="content"><![CDATA[
+        It appears that there is a problem with your basket results.
+        This may be due to IDs of this record type changing or being retired.
+        Unfortunately, you may be required to <a href="javascript:void();"
+        onclick="emptyBasket();">clear</a> your basket in order to retain functionality.
+        Feel free to contact us with any feedback.
+        ]]></attribute>
+    </record>
+
+    <record id="answer-value-records-error-msg.default">
+      <attribute name="title">There is an error with your results</attribute>
+      <attribute name="content"><![CDATA[
+        It appears something has gone wrong when retrieving your results.
+        Please contact us so that we can investigate what may be causing this.
+        ]]></attribute>
+    </record>
+
+</xmlAnswer>

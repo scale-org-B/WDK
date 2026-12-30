@@ -1,0 +1,17 @@
+#!/usr/bin/perl
+
+use lib "$ENV{GUS_HOME}/lib/perl";
+use FgpUtil::Util::CommandHelper;
+
+my $GUS_HOME = $ENV{GUS_HOME};
+my $CLASSPATH = &FgpUtil::Util::CommandHelper::getJavaClasspath($GUS_HOME);
+my $args = &FgpUtil::Util::CommandHelper::getJavaArgs(@ARGV);
+my $sysargs = &FgpUtil::Util::CommandHelper::getSystemArgs(@ARGV);
+my $sysProps = &FgpUtil::Util::CommandHelper::getSystemProps($GUS_HOME, 'wdkUnitTest');
+
+my $cmd = "java $sysProps $sysargs -cp $CLASSPATH org.gusdb.wdk.model.test.TestUtility $args";
+
+system($cmd) && exit(1);
+
+
+

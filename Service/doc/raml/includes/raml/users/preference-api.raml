@@ -1,0 +1,19 @@
+# User Preference API
+
+description: Key value store
+
+get:
+  description: Get a listing of this user's preferences.  (For preferences associated with a specific search strategy step, see the /step endpoints).  Returns a JSON map of user preference name to user preference value.
+  responses:
+    200:
+      body:
+        application/json:
+          type: !include ../../../../schema/wdk/users/preferences/get-response.json
+	  
+patch:
+  description: >
+    Update preferences passed (missing prefs are unaffected)
+    
+put:
+  description: >
+    Replace all user preferences with those passed in (delete missing prefs)

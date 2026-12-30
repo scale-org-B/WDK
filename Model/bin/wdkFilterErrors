@@ -1,0 +1,266 @@
+#!/usr/bin/perl
+
+use strict;
+use Getopt::Long;
+use JSON;
+
+my ($startDate, $endDate, $report, $singleFilter, $filtersFile);
+
+&GetOptions('sd=s' => \$startDate,
+            'ed=s' => \$endDate,
+            'r!' =>  \$report,
+            'sf=s' => \$singleFilter,
+            'ff=s' => \$filtersFile,
+            );
+
+usage() unless (1 && ($filtersFile || $singleFilter) && !($filtersFile && $singleFilter) && !($singleFilter && $report));
+
+my $errorDelim = "##ERROR_END##";
+
+my @filtersAsStrings; # to preserve input order
+my %filtersInfo; # key is filterAsString, value is hash ref w/ info about the filter
+my ($startM, $startD, $startY, $endM, $endD, $endY) = parseStartEndDates($startDate, $endDate);
+
+#
+# parse filters
+#
+if ($singleFilter) {
+  &parseFilterLine($singleFilter, \@filtersAsStrings, \%filtersInfo);
+}
+
+else {
+  open(FF, $filtersFile) || die "Can't open filters file '$filtersFile'\n";
+  my $jsonString = "";
+  while(<FF>) {
+    $jsonString .= $_;
+  }
+  &parseFilterJson($jsonString, \@filtersAsStrings, \%filtersInfo);
+}
+
+#
+# scan errors file, apply filters, and output appropriate errors
+# skip repeated errors (same error, same IP, immediately following)
+#
+my @currentError;
+my $currentErrorDate;
+my $currentErrorIp;
+my $totalErrors;
+my $prevFilter;
+my $prevIp;
+my $matchedErrors;
+while(<STDIN>) {
+  if (/$errorDelim/) {
+    if (&dateFilter($currentErrorDate)) {
+      my $sameIpAsPrev = $currentErrorIp eq $prevIp;
+      my ($didMatch, $matchedFilter, $rejected) = &handleError(\@currentError, \@filtersAsStrings, \%filtersInfo, $errorDelim, $singleFilter, $report, $prevFilter, $sameIpAsPrev);
+      if (!$rejected) {
+        $totalErrors++;
+        $matchedErrors += $didMatch;
+      }
+      $prevFilter = $didMatch? $matchedFilter : "";
+      $prevIp = $currentErrorIp;
+    }
+    @currentError = ();
+  }
+  else {
+    $currentErrorIp = $1 if (/Remote Host: (\S+)/);
+    $currentErrorDate = $1 if (/Date: (\d+\-\d+\-\d+)/);
+    push(@currentError, $_);
+  }
+}
+close(F);
+
+#
+# optionally, print report
+#
+if ($report) {
+  foreach my $filterAsString (@filtersAsStrings) {
+    my $fixed = $filtersInfo{$filterAsString}->{fixed};
+    my $comment = $filtersInfo{$filterAsString}->{comment};
+    print STDOUT $filtersInfo{$filterAsString}->{count} . "\t$fixed\t" . $filtersInfo{$filterAsString}->{orig} . "\t$comment\t" ."\n";
+  }
+
+  my $unmatchedErrors = $totalErrors - $matchedErrors;
+  print "
+Total errors in date range: $totalErrors
+                 # matched: $matchedErrors
+               # unmatched: $unmatchedErrors
+";
+}
+
+##########################################################################################
+
+sub parseStartEndDates {
+  my ($startDate, $endDate) = @_;
+
+  my ($startM, $startD, $startY, $endM, $endD, $endY);
+
+  if ($startDate) {
+    die "Invalid start date '$startDate'.  Must be in m/d/yyyy format\n" unless $startDate =~ /(\d+)\/(\d+)\/(\d\d\d\d)/;
+    ($startM, $startD, $startY) = ($1, $2, $3);
+  }
+  if ($endDate) {
+    die "Invalid end date '$endDate'.  Must be in m/d/yyyy format\n" unless $endDate =~ /(\d+)\/(\d+)\/(\d\d\d\d)/;
+    ($endM, $endD, $endY) = ($1, $2, $3);
+  }
+  return ($startM, $startD, $startY, $endM, $endD, $endY);
+}
+
+sub parseFilterLine {
+  my ($filterLine, $filtersAsStringsRef, $filtersInfoRef) = @_;
+
+  chomp($filterLine);
+  next unless $filterLine;
+  my @row = split(/\t/, $filterLine);
+  my $filterAsString = $row[0];
+  push(@$filtersAsStringsRef, $filterAsString);
+
+  # each filter can have more than one string to match, separated by &&
+  my @filterTerms = split(/\s+\&\&\s+/, $filterAsString);
+
+  $filtersInfoRef->{$filterAsString} = {orig => $filterLine, terms => \@filterTerms, count => 0};
+}
+
+sub parseFilterJson {
+  my ($filterJsonStr, $filtersAsStringsRef, $filtersInfoRef) = @_;
+  my $filtersArray = decode_json($filterJsonStr);
+  foreach my $category (@$filtersArray) {
+    my $matchStrings = $category->{'matchStrings'};
+    my $fixed = $category->{'fixed'}? $category->{'fixed'} : "";
+    my $comment = $category->{'comment'}? $category->{'comment'} : "";
+    my $joinedMatchString = join(' && ', @$matchStrings);
+    push(@$filtersAsStringsRef, $joinedMatchString);
+    $filtersInfoRef->{$joinedMatchString} = {orig => $joinedMatchString, terms => \@$matchStrings, count => 0, fixed => $fixed, comment => $comment};
+  }
+}
+
+sub dateFilter {
+  my ($date) = @_;
+
+#  $date =~ /(\d+)\/(\d+)\/(\d+)/;
+  $date =~ /(\d+)\-(\d+)\-(\d+)/; 
+  my ($y, $m, $d) = ($1, $2, $3);
+
+#  print STDOUT "Date: $date $y $m $d \n";
+#  print STDOUT "Start Date: $startDate $startY $startM $startD \n";
+#  print STDOUT "End Date: $endDate $endY $endM $endD \n";
+
+  if ($startDate) {
+    return 0 if $y < $startY;
+    return 0 if ($y == $startY && $m < $startM);
+    return 0 if ($y == $startY && $m == $startM && $d < $startD);
+  }
+
+  if ($endDate) {
+    return 0 if $y > $endY;
+    return 0 if ($y == $endY && $m > $endM);
+    return 0 if ($y == $endY && $m == $endM && $d > $endD);
+  }
+
+  return 1;
+}
+
+# return (isMatched, theMatchedFilterAsString, isRejected)
+sub handleError {
+  my ($errorArray, $filtersAsStringsRef, $filtersInfoRef, $errorDelim, $printIfMatch, $report, $prevFilterAsString, $sameIpAsPrev) = @_;
+
+  my $matched; #0 or 1
+  my $rejected;  # same filter and IP as last error
+  my $matchedFilter; # matched filter as string
+
+  foreach my $filterAsString (@$filtersAsStringsRef) {
+    my $filterInfo = $filtersInfoRef->{$filterAsString};
+    $matched = matchesFilter($filterInfo->{terms}, $errorArray);
+    if ($matched) {
+      print STDERR "\n***** IP: $sameIpAsPrev  prev: $prevFilterAsString\n" if $filterAsString eq 'RodMalPhenotype';
+
+      #reject this matched error if a repeat of the previous error
+      return (1, $filterAsString, 1) if $sameIpAsPrev && $filterAsString eq $prevFilterAsString;
+
+      $filterInfo->{count} += 1;
+      $matchedFilter = $filterAsString;
+      last;
+    }
+  }
+
+  if (!$report && (($printIfMatch && $matched) || (!$printIfMatch && !$matched)))  {
+    print STDOUT join("", @$errorArray) . $errorDelim . "\n";
+  }
+  return ($matched, $matchedFilter, $rejected);
+}
+
+sub matchesFilter {
+  my ($filterTerms, $errorArray) = @_;
+
+  my $matched = 1;
+
+  foreach my $filterTerm (@$filterTerms) {
+
+    my $matchedTerm = 0;
+
+    # handle a "not" filter, eg "!transcript"
+    if ($filterTerm =~ /^\!(.*)/) {
+      my $filter = $1;
+      foreach my $errorLine (@$errorArray) {
+	return 0 if (index($errorLine, $filter) != -1);
+      }
+    }
+
+    else {
+      # handle regular filters
+      foreach my $errorLine (@$errorArray) {
+	if (index($errorLine, $filterTerm) != -1) {
+	  $matchedTerm = 1;
+	  last;
+	}
+      }
+      $matched &= $matchedTerm;
+    }
+  }
+  return $matched;
+}
+
+sub usage {
+  die "
+Filter a file of wdk errors.
+
+There are three modes of use:
+  1) filter hunting.  Provide a filters file.  Output is errors that match no filter, so you can create new filters (to add to the filters file).
+  2) reporting.  Provide a filters file.  Output is a report showing counts of each filter, so you can decide which filter issue to debug
+  3) single filter.  Provide a single filter.  Output is errors that match that filter, so you can start debugging.
+
+Usage: cat errors-file | wdkFilterErrors <--sf single_filter | --ff filter_file> [--r] [--sd start_date] [--ed end_date]
+
+Where:
+  single_filter:   string to use as a filter
+  filter_file:     file containing one or more filters (see below for format)
+  --r:             write a report to stdout.  (Not allowed if -sf is provided)
+  start_date:      date in mm/dd/yyyy format.  Exclude errors before this date.
+  end_date:        date in mm/dd/yyyy format. Exclude errors after this date
+
+Filters file format: JSON.
+
+A filter with a leading ! is a NOT filter.  Exclude errors containing it.
+
+Single filter format: one or more filters (delimited by \&\&).
+
+Filters are applied in the order found in the file.  Only the first matching filter is effective.
+
+NOTE: avoid using line numbers in filters (eg, AbstractPlugin.java:87).  The line numbers can easily change over time.
+
+SAMPLE COMMAND LINES
+
+filter hunting:
+cat /usr/local/tomcat_instances/*DB/logs/*.b32/errors-retained.log | wdkFilterErrors -ff \$PROJECT_HOME/EbrcWebsiteCommon/Model/data/errors/wdkErrorCategories.txt --sd 05/01/2017 -ed /05/23/2017
+
+reporting:
+cat /usr/local/tomcat_instances/*DB/logs/*.b32/errors-retained.log | wdkFilterErrors -ff \$PROJECT_HOME/EbrcWebsiteCommon/Model/data/errors/wdkErrorCategories.txt -r --sd 05/01/2017 -ed /05/23/2017
+
+single filter:
+cat /usr/local/tomcat_instances/*DB/logs/*.b32/errors-retained.log | wdkFilterErrors -sf 'The term of flatVocabParam [popsetParams.product] is null' --sd 05/01/2017 -ed /05/23/2017
+
+cat /usr/local/tomcat_instances/*DB/logs/*.b32/errors-retained.log | wdkFilterErrors -sf 'ProcessFavoriteAction.java:97 && null pointer'  --sd 05/01/2017 -ed /05/23/2017 | grep ERROR_START|wc
+
+cat /usr/local/tomcat_instances/*DB/logs/*.b32/errors-retained.log | wdkFilterErrors -sf 'ProcessFavoriteAction.java:97 && !null pointer'  --sd 05/01/2017 -ed /05/23/2017 | grep ERROR_START|wc
+";
+}
